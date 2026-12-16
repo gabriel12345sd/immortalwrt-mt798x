@@ -36,7 +36,7 @@ jobs:
         uses: ihiroky/extract-action@v1
         with:
           file_path: Arquivo.zip
-          extract_dir: ./
+          extract_dir: .
 
       - name: Update Feeds
         run: |
