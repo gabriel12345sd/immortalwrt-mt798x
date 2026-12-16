@@ -32,6 +32,12 @@ jobs:
           gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
           python3-distutils rsync unzip zlib1g-dev swig libelf-dev
 
+      - name: Extract tgz
+        uses: ihiroky/extract-action@v1
+        with:
+          file_path: Arquivo.zip
+          extract_dir: ./
+
       - name: Update Feeds
         run: |
           ./scripts/feeds update -a
