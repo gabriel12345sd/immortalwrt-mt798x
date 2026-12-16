@@ -1,0 +1,53 @@
+name: Build ImmortalWrt RT-AX52
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - openwrt-21.02 # Matches your source branch
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free Disk Space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk \
+          gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
+          python3-distutils rsync unzip zlib1g-dev swig libelf-dev
+
+      - name: Update Feeds
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Load Config
+        run: |
+          cp defconfig/mt7981-asus-rt-ax52.config .config
+          make defconfig
+
+      - name: Build Firmware
+        run: |
+          make -j$(nproc)
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-asus-rt-ax52
+          path: bin/targets/mediatek/filogic/*sysupgrade.bin
